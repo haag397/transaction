@@ -5,12 +5,12 @@ import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
-@Builder
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
+@Builder
 public class CoreBatchDepositTransferResponseDTO {
-    String transactiondate;
+    String transactionDate;
     String transactionId;
     String transactionCode;
 }

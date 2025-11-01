@@ -7,6 +7,8 @@ import org.example.common.exception.CustomBusinessException;
 import org.example.transaction.integration.client.core.CoreClient;
 import org.example.transaction.integration.client.core.dto.CoreBatchDepositTransferRequestDTO;
 import org.example.transaction.integration.client.core.dto.CoreBatchDepositTransferResponseDTO;
+import org.example.transaction.integration.client.core.dto.CoreTransactionInquiryRequestDTO;
+import org.example.transaction.integration.client.core.dto.CoreTransactionInquiryResponseDTO;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 
@@ -23,6 +25,16 @@ public class CoreServiceImpl implements CoreService {
             return coreClient.batchDepositTransfer(request);
         } catch (FeignException feignException) {
             handleFeignException(feignException, "خطا در فراخوانی سرویس انتقال وجه حساب به حساب گروهی");
+        }
+        return null;
+    }
+
+    @Override
+    public CoreTransactionInquiryResponseDTO transactionInquiry(CoreTransactionInquiryRequestDTO request) {
+        try {
+            return coreClient.transactionInquiry(request);
+        } catch (FeignException feignException) {
+            handleFeignException(feignException, "خطا در فراخوانی سرویس استعالم تراکنش");
         }
         return null;
     }
