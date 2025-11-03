@@ -3,7 +3,7 @@ package org.example.transaction.integration.event.worker;
 import io.camunda.zeebe.spring.client.annotation.JobWorker;
 import io.camunda.zeebe.spring.client.annotation.Variable;
 import org.example.transaction.domain.event.BatchDepositTransferedEvent;
-import org.example.transaction.domain.model.BatchDepositTransferStatus;
+import org.example.transaction.domain.model.TransactionResponseStatus;
 import org.example.transaction.integration.client.core.dto.CoreBatchDepositTransferRequestDTO;
 import org.example.transaction.integration.client.core.dto.CoreBatchDepositTransferResponseDTO;
 import org.example.transaction.integration.client.core.service.CoreService;
@@ -25,15 +25,17 @@ public class DepositTransferWorker {
             @Variable CoreBatchDepositTransferRequestDTO coreBatchDepositTransferRequestDTO
     ) {
         CoreBatchDepositTransferResponseDTO response = coreService.batchDepositTransfer(coreBatchDepositTransferRequestDTO);
-        commandGateway.sendAndWait(new BatchDepositTransferedEvent(
-                response.getTransactionDate(),
-                response.getTransactionId(),
-                response.getTransactionCode(),
-                BatchDepositTransferStatus.CALL_CORE));
+        commandGateway.sendAndWait(
+                BatchDepositTransferedEvent.builder()
+                        .transactionId(response.getTransactionId())
+                        .transactionDate(response.getTransactionDate())
+                        .transactionCode(response.getTransactionCode())
+                        .transactionResponseStatus(TransactionResponseStatus.CALL_CORE).build()
+        );
         return Map.of(
-                "promissoryId", response.getTransactionDate(),
-                "requestId", response.getTransactionId(),
-                "unSignedPdf", response.getTransactionCode()
+                "transactionId", response.getTransactionId(),
+                "transactionDate", response.getTransactionDate(),
+                "transactionCode", response.getTransactionCode()
         );
     }
 }

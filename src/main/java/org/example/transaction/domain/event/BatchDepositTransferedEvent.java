@@ -1,12 +1,14 @@
 package org.example.transaction.domain.event;
 
-import org.example.transaction.domain.model.BatchDepositTransferStatus;
+import org.example.transaction.domain.model.TransactionResponseStatus;
+import lombok.Builder;
 import lombok.Value;
 
 @Value
+@Builder
 public class BatchDepositTransferedEvent {
-    String transactionDate;
     String transactionId;
+    String transactionDate;
     String transactionCode;
-    BatchDepositTransferStatus batchDepositTransferStatus;
+    TransactionResponseStatus transactionResponseStatus;
 }
