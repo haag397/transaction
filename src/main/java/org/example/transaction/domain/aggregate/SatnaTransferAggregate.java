@@ -2,7 +2,7 @@ package org.example.transaction.domain.aggregate;
 
 import org.example.transaction.application.command.SatnaTransferCommand;
 import org.example.transaction.application.command.TransactionInquiryCommand;
-import org.example.transaction.application.command.UpdateSatnaTransferStateCommand;
+import org.example.transaction.application.command.UpdateTransferStateCommand;
 import org.example.transaction.domain.event.SatnaTransferredEvent;
 import org.example.transaction.domain.event.TransactionInquiredEvent;
 import org.example.transaction.domain.event.TransactionStateUpdatedEvent;
@@ -121,7 +121,7 @@ public class SatnaTransferAggregate {
     }
 
     @CommandHandler
-    public void handle(UpdateSatnaTransferStateCommand command) {
+    public void handle(UpdateTransferStateCommand command) {
         // Emit state update event
         AggregateLifecycle.apply(new TransactionStateUpdatedEvent(
                 command.getTransactionId(),

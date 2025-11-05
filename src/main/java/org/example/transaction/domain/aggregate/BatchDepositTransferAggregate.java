@@ -2,7 +2,7 @@ package org.example.transaction.domain.aggregate;
 
 import org.example.transaction.application.command.BatchDepositTransferCommand;
 import org.example.transaction.application.command.TransactionInquiryCommand;
-import org.example.transaction.application.command.UpdateDepositTransferStateCommand;
+import org.example.transaction.application.command.UpdateTransferStateCommand;
 import org.example.transaction.domain.event.BatchDepositTransferedEvent;
 import org.example.transaction.domain.event.TransactionStateUpdatedEvent;
 import org.example.transaction.domain.event.TransactionInquiredEvent;
@@ -88,7 +88,7 @@ public class BatchDepositTransferAggregate {
     }
 
     @CommandHandler
-    public void handle(UpdateDepositTransferStateCommand command) {
+    public void handle(UpdateTransferStateCommand command) {
         // Emit state update event
         AggregateLifecycle.apply(new TransactionStateUpdatedEvent(
                 command.getTransactionId(),

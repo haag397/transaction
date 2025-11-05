@@ -1,7 +1,7 @@
 package org.example.transaction.domain.aggregate;
 
 import org.example.transaction.application.command.PolTransferCommand;
-import org.example.transaction.application.command.UpdatePolTransferStateCommand;
+import org.example.transaction.application.command.UpdateTransferStateCommand;
 import org.example.transaction.domain.event.PolTransferredEvent;
 import org.example.transaction.domain.event.TransactionStateUpdatedEvent;
 import org.example.transaction.domain.model.TransactionResponseStatus;
@@ -82,7 +82,7 @@ public class PolTransferAggregate {
     }
 
     @CommandHandler
-    public void handle(UpdatePolTransferStateCommand command) {
+    public void handle(UpdateTransferStateCommand command) {
         AggregateLifecycle.apply(new TransactionStateUpdatedEvent(
                 command.getTransactionId(),
                 command.getTransactionResponseStatus()
