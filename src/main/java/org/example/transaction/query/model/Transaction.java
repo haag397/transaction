@@ -4,7 +4,6 @@ import org.example.transaction.domain.model.DetailType;
 import org.example.transaction.domain.model.TransactionResponseStatus;
 import org.example.transaction.domain.model.TransactionSubType;
 import org.example.transaction.domain.model.TransactionType;
-import org.example.transaction.integration.client.core.dto.CreditorDTO;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -14,7 +13,6 @@ import org.hibernate.annotations.JdbcTypeCode;
 import org.hibernate.type.SqlTypes;
 
 import java.time.LocalDateTime;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 
