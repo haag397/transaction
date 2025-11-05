@@ -6,10 +6,10 @@ import org.example.transaction.integration.client.core.dto.CorePolTransferReques
 import org.example.transaction.integration.client.core.dto.CorePolTransferResponseDTO;
 import org.example.transaction.integration.client.core.dto.CoreSatnaTransferRequestDTO;
 import org.example.transaction.integration.client.core.dto.CoreSatnaTransferResponseDTO;
-import org.example.transaction.integration.client.core.dto.CoreTransactionInquiryRequestDTO;
 import org.example.transaction.integration.client.core.dto.CoreTransactionInquiryResponseDTO;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
@@ -19,11 +19,11 @@ public interface CoreClient {
     CoreBatchDepositTransferResponseDTO batchDepositTransfer(@RequestBody CoreBatchDepositTransferRequestDTO request);
     
     @GetMapping("/transaction/{transactionId}")
-    CoreTransactionInquiryResponseDTO transactionInquiry(@RequestBody CoreTransactionInquiryRequestDTO request);
+    CoreTransactionInquiryResponseDTO transactionInquiry(@PathVariable String transactionId);
     
     @PostMapping("/satna")
     CoreSatnaTransferResponseDTO satnaTransfer(@RequestBody CoreSatnaTransferRequestDTO request);
 
-    @PostMapping("/pon")
+    @PostMapping("/pol")
     CorePolTransferResponseDTO polTransfer(@RequestBody CorePolTransferRequestDTO request);
 }
