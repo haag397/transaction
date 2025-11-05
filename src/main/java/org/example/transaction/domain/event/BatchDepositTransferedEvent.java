@@ -10,5 +10,6 @@ public class BatchDepositTransferedEvent {
     String transactionId;
     String transactionDate;
     String transactionCode;
+    Long sourceAmount;
     TransactionResponseStatus transactionResponseStatus;
 }

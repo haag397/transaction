@@ -1,0 +1,4 @@
+package org.example.transaction.domain.model;
+
+public enum DetailType {
+}
