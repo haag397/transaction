@@ -20,7 +20,4 @@ public class BatchDepositTransferCommand {
     String sourceDescription;
     String extraDescription;
     Map<String, Object> extraInformation;
-    String reason;
-    String transactionCode;
-    String transactionDate;
 }

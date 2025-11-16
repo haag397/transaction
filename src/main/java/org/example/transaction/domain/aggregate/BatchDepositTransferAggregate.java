@@ -1,31 +1,31 @@
 package org.example.transaction.domain.aggregate;
 
 import org.example.transaction.application.command.BatchDepositTransferCommand;
-import org.example.transaction.application.command.TransactionInquiryCommand;
-import org.example.transaction.application.command.UpdateTransferStateCommand;
-import org.example.transaction.domain.event.BatchDepositTransferedEvent;
-import org.example.transaction.domain.event.TransactionInquiredEvent;
-import org.example.transaction.domain.event.TransactionStateUpdatedEvent;
+import org.example.transaction.application.command.BatchDepositTransferFailCommand;
+import org.example.transaction.application.command.BatchDepositTransferInquiredCommand;
+import org.example.transaction.application.command.BatchDepositTransferSuccessCommand;
+import org.example.transaction.domain.event.BatchDepositTransferFailedEvent;
+import org.example.transaction.domain.event.BatchDepositTransferInquiredEvent;
+import org.example.transaction.domain.event.BatchDepositTransferRequestedEvent;
+import org.example.transaction.domain.event.BatchDepositTransferSucceededEvent;
 import org.example.transaction.domain.model.TransactionResponseStatus;
-import org.example.transaction.domain.model.TransactionSubType;
-import org.example.transaction.domain.model.TransactionType;
 import lombok.NoArgsConstructor;
 import org.axonframework.commandhandling.CommandHandler;
+import org.axonframework.config.ProcessingGroup;
 import org.axonframework.eventsourcing.EventSourcingHandler;
 import org.axonframework.modelling.command.AggregateIdentifier;
-import org.axonframework.modelling.command.AggregateLifecycle;
 import org.axonframework.spring.stereotype.Aggregate;
-
-import java.util.Map;
 
 import static org.axonframework.modelling.command.AggregateLifecycle.apply;
 
 @Aggregate
 @NoArgsConstructor
+@ProcessingGroup("transaction-command")
 public class BatchDepositTransferAggregate {
 
     @AggregateIdentifier
     private String transactionId;
+
     private String source;
     private String sourceTitle;
     private String destination;
@@ -34,82 +34,91 @@ public class BatchDepositTransferAggregate {
     private String description;
     private String sourceDescription;
     private String extraDescription;
-    private Map<String, Object> extraInformation;
-    private String reason;
     private TransactionResponseStatus status;
-    private TransactionType type;
-    private TransactionSubType subType;
-    private String transactionDate;
-    private String transactionCode;
+
+    private boolean completed = false;
 
     @CommandHandler
-    public BatchDepositTransferAggregate(BatchDepositTransferCommand command) {
-        BatchDepositTransferedEvent event = BatchDepositTransferedEvent.builder()
-                .transactionId(command.getTransactionId())
-                .source(command.getSource())
-                .sourceTitle(command.getSourceTitle())
-                .destination(command.getDestination())
-                .destinationTitle(command.getDestinationTitle())
-                .amount(command.getAmount())
-                .description(command.getDescription())
-                .sourceDescription(command.getSourceDescription())
-                .extraDescription(command.getExtraDescription())
-                .extraInformation(command.getExtraInformation())
-                .reason(command.getReason())
-                .transactionCode(command.getTransactionCode())
-                .transactionDate(command.getTransactionDate())
-                .status(TransactionResponseStatus.SUCCESS) // Set SUCCESS status for successful transfers
-                .build();
+    public BatchDepositTransferAggregate(BatchDepositTransferCommand cmd) {
 
-        apply(event);
+        apply(BatchDepositTransferRequestedEvent.builder()
+                .transactionId(cmd.getTransactionId())
+                .source(cmd.getSource())
+                .sourceTitle(cmd.getSourceTitle())
+                .destination(cmd.getDestination())
+                .destinationTitle(cmd.getDestinationTitle())
+                .amount(cmd.getAmount())
+                .description(cmd.getDescription())
+                .sourceDescription(cmd.getSourceDescription())
+                .extraDescription(cmd.getExtraDescription())
+                .extraInformation(cmd.getExtraInformation())   // optional
+                .build()
+        );
     }
-
 
     @EventSourcingHandler
-    public void on(BatchDepositTransferedEvent event) {
-        this.transactionId = event.getTransactionId();
-        this.source = event.getSource();
-        this.sourceTitle = event.getSourceTitle();
-        this.destination = event.getDestination();
-        this.destinationTitle = event.getDestinationTitle();
-        this.amount = event.getAmount();
-        this.description = event.getDescription();
-        this.sourceDescription = event.getSourceDescription();
-        this.extraDescription = event.getExtraDescription();
-        this.extraInformation = event.getExtraInformation();
-        this.reason = event.getReason();
-        this.transactionCode = event.getTransactionCode();
-        this.transactionDate = event.getTransactionDate();
-        this.status = event.getStatus();
-
+    public void on(BatchDepositTransferRequestedEvent e) {
+        this.transactionId = e.getTransactionId();
+        this.source = e.getSource();
+        this.sourceTitle = e.getSourceTitle();
+        this.destination = e.getDestination();
+        this.destinationTitle = e.getDestinationTitle();
+        this.amount = e.getAmount();
+        this.description = e.getDescription();
+        this.sourceDescription = e.getSourceDescription();
+        this.extraDescription = e.getExtraDescription();
+        this.completed = false;
     }
 
     @CommandHandler
-    public void handle(TransactionInquiryCommand command) {
-        AggregateLifecycle.apply(new TransactionInquiredEvent(
-                this.transactionDate,
-                this.transactionCode,
-                TransactionResponseStatus.INPROGRESS
+    public void handle(BatchDepositTransferSuccessCommand cmd) {
+
+        if (completed) return;
+
+        apply(new BatchDepositTransferSucceededEvent(
+                cmd.getTransactionId(),
+                cmd.getTransactionCode(),
+                cmd.getTransactionDate()
         ));
     }
 
     @EventSourcingHandler
-    public void on(TransactionInquiredEvent event) {
-        this.status = event.getTransactionStatus();
-        this.transactionCode = event.getTransactionCode();
-        this.transactionDate = event.getTransactionDate();
+    public void on(BatchDepositTransferSucceededEvent e) {
+        this.completed = true;
     }
 
     @CommandHandler
-    public void handle(UpdateTransferStateCommand command) {
-        AggregateLifecycle.apply(new TransactionStateUpdatedEvent(
-                command.getTransactionId(),
-                command.getTransactionResponseStatus()
+    public void handle(BatchDepositTransferFailCommand cmd) {
+
+        if (completed) return;
+
+        apply(new BatchDepositTransferFailedEvent(
+                cmd.getTransactionId(),
+                cmd.getErrorMessage()
         ));
     }
 
     @EventSourcingHandler
-    public void on(TransactionStateUpdatedEvent event) {
-        this.status = event.getTransactionResponseStatus();
+    public void on(BatchDepositTransferFailedEvent e) {
+        this.completed = true;
+    }
+
+    @CommandHandler
+    public void handle(BatchDepositTransferInquiredCommand cmd) {
+
+        if (completed) return;
+
+        apply(new BatchDepositTransferInquiredEvent(
+                cmd.getTransactionId(),
+                cmd.getTransactionCode(),
+                cmd.getTransactionDate(),
+                cmd.getStatus(),
+                cmd.getRefNumber()
+        ));
+    }
+
+    @EventSourcingHandler
+    public void on(BatchDepositTransferInquiredEvent e) {
+        this.completed = true;
     }
 }
