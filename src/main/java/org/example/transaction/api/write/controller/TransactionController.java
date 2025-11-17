@@ -1,5 +1,6 @@
 package org.example.transaction.api.write.controller;
 
+import org.example.transaction.api.write.dto.BatchDepositTransferRequestDTO;
 import org.example.transaction.application.service.TransactionService;
 import org.example.transaction.integration.client.core.dto.CoreBatchDepositTransferRequestDTO;
 import org.example.transaction.query.model.Transaction;
@@ -17,7 +18,7 @@ public class TransactionController {
     private final TransactionService transactionService;
 
     @PostMapping("/deposit/batch")
-    public ResponseEntity<?> batchTransfer(@RequestBody CoreBatchDepositTransferRequestDTO request) {
+    public ResponseEntity<?> batchTransfer(@RequestBody BatchDepositTransferRequestDTO request) {
         String transactionId = transactionService.startBatchTransfer(request);
         return ResponseEntity.ok(Map.of("transactionId", transactionId));
     }
@@ -27,4 +28,3 @@ public class TransactionController {
         return ResponseEntity.ok(transactionService.getTransaction(transactionId));
     }
 }
-
