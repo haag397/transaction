@@ -32,7 +32,7 @@ public class CoreTransactionInquiryResponseDTO {
         String transactionCode;
         String transactionDate;
         String transactionStatus;
-
+        String transactionRefNumber;
     }
 
     @lombok.Data
