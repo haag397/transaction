@@ -1,4 +1,4 @@
-package org.example.transaction.application.service;
+package org.example.transaction.integration.event.handler;
 
 import feign.FeignException;
 import org.example.transaction.api.write.dto.BatchDepositTransferResponseDTO;

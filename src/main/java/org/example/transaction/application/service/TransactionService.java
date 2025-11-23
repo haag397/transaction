@@ -2,12 +2,12 @@ package org.example.transaction.application.service;
 
 import org.example.common.dto.QuerySubscriptionDTO;
 import org.example.common.orchestration.QueryCommandFlowGateway;
+import org.example.transaction.api.read.dto.GetTransactionStatusQuery;
 import org.example.transaction.api.write.dto.BatchDepositTransferRequestDTO;
 import org.example.transaction.api.write.dto.BatchDepositTransferResponseDTO;
 import org.example.transaction.application.command.BatchDepositTransferCommand;
 import org.example.transaction.domain.model.TransactionSubType;
 import org.example.transaction.domain.model.TransactionType;
-import org.example.transaction.integration.client.core.dto.CoreBatchDepositTransferResponseDTO;
 import org.example.transaction.integration.client.core.dto.CoreDepositAccountHoldersResponseDTO;
 import org.example.transaction.integration.client.core.service.CoreService;
 import org.example.transaction.query.model.Transaction;
@@ -92,6 +92,7 @@ public class TransactionService {
         return repository.findByTransactionId(transactionId)
                 .orElseThrow(() -> new RuntimeException("Transaction not found"));
     }
+
     private BatchDepositTransferResponseDTO mapToResponse(Transaction tx) {
         BatchDepositTransferResponseDTO.Data data =
                 BatchDepositTransferResponseDTO.Data.builder()

@@ -1,4 +1,4 @@
-package org.example.transaction.application.service;
+package org.example.transaction.api.read.dto;
 
 import lombok.Value;
 

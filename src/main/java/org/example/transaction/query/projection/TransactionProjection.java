@@ -1,7 +1,7 @@
 package org.example.transaction.query.projection;
 
 import com.github.mfathi91.time.PersianDate;
-import org.example.transaction.application.service.GetTransactionStatusQuery;
+import org.example.transaction.api.read.dto.GetTransactionStatusQuery;
 import org.example.transaction.domain.event.*;
 import org.example.transaction.domain.model.TransactionResponseStatus;
 import org.example.transaction.query.model.Transaction;
@@ -16,7 +16,6 @@ import org.springframework.stereotype.Component;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.LocalTime;
-import java.util.UUID;
 
 @Component
 @RequiredArgsConstructor
@@ -48,11 +47,11 @@ public class TransactionProjection {
                 .build();
 
         repository.save(tx);
-        queryUpdateEmitter.emit(
-                GetTransactionStatusQuery.class,
-                q -> q.getTransactionId().equals(e.getTransactionId()),
-                tx
-        );
+//        queryUpdateEmitter.emit(
+//                GetTransactionStatusQuery.class,
+//                q -> q.getTransactionId().equals(e.getTransactionId()),
+//                tx
+//        );
     }
 
     @EventHandler
@@ -131,6 +130,4 @@ public class TransactionProjection {
             return null;
         }
     }
-
-
 }
