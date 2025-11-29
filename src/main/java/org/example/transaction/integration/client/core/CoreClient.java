@@ -1,7 +1,6 @@
 package org.example.transaction.integration.client.core;
 
 import org.example.transaction.api.write.dto.BatchDepositTransferResponseDTO;
-//import org.example.transaction.integration.client.core.config.CoreClientConfig;
 import org.example.transaction.integration.client.core.dto.*;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -17,7 +16,6 @@ public interface CoreClient {
     BatchDepositTransferResponseDTO batchDepositTransfer(@RequestBody CoreBatchDepositTransferRequestDTO request);
 
     @GetMapping("/payment/v1.0/transaction/{transactionId}")
-//    CoreTransactionInquiryResponseDTO transactionInquiry(@PathVariable String transactionId);
     BatchDepositTransferResponseDTO transactionInquiry(@PathVariable String transactionId);
 
     @GetMapping("/deposits/v1.0/holders/{depositNumber}")
