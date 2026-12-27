@@ -76,7 +76,7 @@ camunda:
 logging:
   level:
     feign.Logger: DEBUG
-    org.example.deposit: DEBUG
+    org.example.transaction: DEBUG
     org.springframework.web: DEBUG
     org.springframework.security: DEBUG
     org.springframework.data.redis: DEBUG

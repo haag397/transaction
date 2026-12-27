@@ -1,7 +1,5 @@
 package org.example.transaction.application.service;
 
-import org.example.common.dto.QuerySubscriptionDTO;
-import org.example.common.orchestration.QueryCommandFlowGateway;
 import org.example.transaction.api.read.dto.GetTransactionStatusQuery;
 import org.example.transaction.api.write.dto.BatchDepositTransferRequestDTO;
 import org.example.transaction.api.write.dto.BatchDepositTransferResponseDTO;
@@ -14,10 +12,12 @@ import org.example.transaction.query.model.Transaction;
 import org.example.transaction.query.repository.TransactionRepository;
 import org.example.transaction.utills.TransactionIdGenerator;
 import lombok.RequiredArgsConstructor;
+import org.axonframework.commandhandling.gateway.CommandGateway;
+import org.axonframework.queryhandling.QueryGateway;
+import reactor.core.publisher.Mono;
 import org.springframework.stereotype.Service;
 
 import java.time.Duration;
-import java.util.List;
 import java.util.Map;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
@@ -29,7 +29,8 @@ public class TransactionService {
 
     private final TransactionRepository repository;
     private final CoreService coreService;
-    private final QueryCommandFlowGateway queryCommandFlowGateway;
+    private final CommandGateway commandGateway;
+    private final QueryGateway queryGateway;
 
     public CompletableFuture<BatchDepositTransferResponseDTO> startBatchTransfer(
             BatchDepositTransferRequestDTO request) {
@@ -62,19 +63,16 @@ public class TransactionService {
                 .subType(TransactionSubType.charge)
                 .build();
 
-        return queryCommandFlowGateway.sendCommandAndWaitForAll(
-                command,
-                List.of(
-                        new QuerySubscriptionDTO<>(
-                                new GetTransactionStatusQuery(transactionId),
-                                BatchDepositTransferResponseDTO.class
-                        )
-                ),
-                results -> (BatchDepositTransferResponseDTO)
-                        results.get(BatchDepositTransferResponseDTO.class),
-                errors -> mapError(errors),
-                Duration.ofSeconds(25)
-        );
+        return Mono.using(
+                () -> queryGateway.subscriptionQuery(new GetTransactionStatusQuery(transactionId),
+                        Transaction.class, BatchDepositTransferResponseDTO.class),
+                subscription -> Mono.fromFuture(commandGateway.send(command))
+                        .then(subscription.updates().next()),
+                subscription -> subscription.close()
+        ).timeout(Duration.ofSeconds(25))
+                .switchIfEmpty(Mono.fromSupplier(this::mapError))
+                .onErrorResume(error -> Mono.just(mapError()))
+                .toFuture();
     }
 
     private String extractFullName(CoreDepositAccountHoldersResponseDTO res) {
@@ -91,7 +89,7 @@ public class TransactionService {
                 .orElseThrow(() -> new RuntimeException("تراکنش پیدا نشد"));
     }
 
-    private BatchDepositTransferResponseDTO mapError(Map<Class<?>, Object> errors) {
+    private BatchDepositTransferResponseDTO mapError() {
 
         BatchDepositTransferResponseDTO.Status status =
                 BatchDepositTransferResponseDTO.Status.builder()

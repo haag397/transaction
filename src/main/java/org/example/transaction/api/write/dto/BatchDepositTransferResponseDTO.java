@@ -32,7 +32,6 @@ public class BatchDepositTransferResponseDTO {
         private String transactionDate;
         private String transactionId;
         private String transactionCode;
-
         private String transactionStatus;     // ← inquiry only
         private String transactionRefNumber;  // ← inquiry only
     }

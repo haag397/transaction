@@ -3,12 +3,13 @@ package org.example.transaction.integration.client.core.service;
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import feign.FeignException;
-import org.example.common.exception.CustomBusinessException;
 import org.example.transaction.api.write.dto.BatchDepositTransferResponseDTO;
 import org.example.transaction.integration.client.core.CoreClient;
 import org.example.transaction.integration.client.core.dto.*;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatusCode;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 
 @Service
 @RequiredArgsConstructor
@@ -83,6 +84,7 @@ public class CoreServiceImpl implements CoreService {
             message = defaultMessage;
         }
 
-        throw new CustomBusinessException(message);
+        throw new ResponseStatusException(
+                HttpStatusCode.valueOf(httpStatus >= 400 && httpStatus < 500 ? httpStatus : 502), message, feignException);
     }
 }
